@@ -9,6 +9,7 @@
     --navy:#071626; --navy2:#0b2239; --panel:#0e2a45; --panel2:#102f4d;
     --teal:#14b8a6; --teal2:#2dd4bf; --text:#e8f1f8; --muted:#9db4c8;
     --red:#f87171; --red-bg:rgba(248,113,113,.12);
+    --orange:#fb923c; --orange-bg:rgba(251,146,60,.12);
     --green:#34d399; --green-bg:rgba(52,211,153,.12);
     --amber:#fbbf24; --amber-bg:rgba(251,191,36,.12);
     --border:rgba(45,212,191,.22); --radius:16px;
@@ -20,7 +21,7 @@
                linear-gradient(180deg,var(--navy) 0%,#05101d 100%);
     color:var(--text);min-height:100vh;padding:28px 18px 48px;
   }
-  .wrap{max-width:980px;margin:0 auto}
+  .wrap{max-width:1080px;margin:0 auto}
   header{display:flex;gap:18px;align-items:center;margin-bottom:22px;flex-wrap:wrap}
   .logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#0d9488,#134e4a);
     display:flex;align-items:center;justify-content:center;flex:0 0 auto;
@@ -45,8 +46,53 @@
   #fileInput{display:none}
   .privacy{margin-top:14px;color:var(--muted);font-size:14px;line-height:1.6}
   .privacy b{color:var(--teal2)}
-  #result{display:none}
-  .result-grid{display:grid;grid-template-columns:250px 1fr;gap:20px}
+  #batchCard,#detailCard{display:none}
+  .summary{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:900px){.summary{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:520px){.summary{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:rgba(7,22,38,.55);border:1px solid rgba(157,180,200,.18);border-radius:13px;padding:14px;text-align:center}
+  .stat .v{font-size:26px;font-weight:800;color:#fff}
+  .stat .v.red{color:var(--red)} .stat .v.green{color:var(--green)} .stat .v.amber{color:var(--amber)}
+  .stat .k{color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.4}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .toolbar label{color:var(--muted);font-size:14px;font-weight:600}
+  .toolbar select{background:rgba(7,22,38,.8);color:var(--text);border:1px solid var(--border);
+    border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+  .toolbar .spacer{flex:1}
+  a.btn,button.btn{display:inline-block;border:0;cursor:pointer;text-decoration:none;font-weight:700;
+    font-size:14.5px;padding:11px 16px;border-radius:11px;background:var(--teal);color:#03211c;font-family:inherit}
+  a.btn.ghost,button.btn.ghost{background:transparent;color:var(--teal2);border:1px solid var(--teal)}
+  button.btn.small{padding:7px 11px;font-size:13px;border-radius:9px;white-space:nowrap}
+  a.btn:hover,button.btn:hover{filter:brightness(1.1)}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  .status{color:var(--muted);font-size:14px;line-height:1.6}
+  .tablewrap{overflow-x:auto;border:1px solid rgba(157,180,200,.16);border-radius:13px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  .batch-table{min-width:880px}
+  .batch-table th{background:rgba(7,22,38,.75);color:var(--muted);font-size:12.5px;
+    text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid rgba(157,180,200,.16);vertical-align:top}
+  .batch-table tbody tr{cursor:pointer}
+  .batch-table tbody tr:hover{background:rgba(20,184,166,.07)}
+  .batch-table tbody tr.selected{background:rgba(20,184,166,.14);outline:1px solid rgba(45,212,191,.4)}
+  .thumb{width:64px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block;background:#04101e}
+  .fname{font-weight:700;word-break:break-all;max-width:190px}
+  .fsub{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.5}
+  .mono{font-family:Consolas,"Courier New",monospace;font-size:13px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+  .pill.safe,.pill.low{background:var(--green-bg);color:var(--green);border:1px solid rgba(52,211,153,.5)}
+  .pill.medium{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(251,191,36,.5)}
+  .pill.high{background:var(--orange-bg);color:var(--orange);border:1px solid rgba(251,146,60,.55)}
+  .pill.critical{background:var(--red-bg);color:var(--red);border:1px solid rgba(248,113,113,.55)}
+  .riskbar{height:8px;border-radius:99px;background:rgba(157,180,200,.18);margin-top:7px;min-width:92px;overflow:hidden}
+  .riskbar i{display:block;height:100%;border-radius:99px}
+  .riskbar i.safe,.riskbar i.low{background:var(--green)} .riskbar i.medium{background:var(--amber)}
+  .riskbar i.high{background:var(--orange)} .riskbar i.critical{background:var(--red)}
+  .score{font-size:19px;font-weight:800;color:#fff}
+  .reasons{color:var(--muted);font-size:12.5px;line-height:1.55;max-width:240px}
+  .reasons li{margin-left:15px}
+  .row-actions{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+  .result-grid{display:grid;grid-template-columns:260px 1fr;gap:20px}
   @media(max-width:700px){.result-grid{grid-template-columns:1fr}.badges{align-items:flex-start;margin-left:0}}
   #preview{width:100%;border-radius:12px;border:1px solid var(--border);display:block;background:#04101e}
   .filemeta{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.7;word-break:break-all}
@@ -61,15 +107,23 @@
     background:rgba(4,16,30,.65);border:1px solid var(--border);border-radius:10px;
     padding:12px 14px;margin:14px 0 12px;word-break:break-all}
   .maplinks{display:flex;gap:10px;flex-wrap:wrap}
-  a.btn,button.btn{display:inline-block;border:0;cursor:pointer;text-decoration:none;font-weight:700;
-    font-size:15px;padding:12px 18px;border-radius:11px;background:var(--teal);color:#03211c}
-  a.btn.ghost{background:transparent;color:var(--teal2);border:1px solid var(--teal)}
-  a.btn:hover,button.btn:hover{filter:brightness(1.1)}
-  button.btn:disabled{opacity:.45;cursor:not-allowed}
-  table{width:100%;border-collapse:collapse;font-size:15px}
-  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid rgba(157,180,200,.16);vertical-align:top}
-  th{color:var(--muted);font-weight:600;width:42%}
-  td{word-break:break-word}
+  .riskbox{display:flex;gap:16px;align-items:center;background:rgba(7,22,38,.55);
+    border:1px solid rgba(157,180,200,.18);border-radius:13px;padding:16px;margin-bottom:16px;flex-wrap:wrap}
+  .riskcircle{width:86px;height:86px;border-radius:50%;flex:0 0 auto;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;border:4px solid var(--green);background:rgba(4,16,30,.7)}
+  .riskcircle .n{font-size:28px;font-weight:800;line-height:1;color:#fff}
+  .riskcircle .d{font-size:11px;color:var(--muted)}
+  .riskcircle.medium{border-color:var(--amber)} .riskcircle.high{border-color:var(--orange)}
+  .riskcircle.critical{border-color:var(--red)}
+  .riskbox h3{font-size:16px;margin-bottom:7px}
+  .riskbox ul{color:var(--muted);font-size:14px;line-height:1.65;margin-left:18px}
+  .mapbox{margin-top:16px}
+  .mapframe{width:100%;height:340px;border:1px solid var(--border);border-radius:13px;background:#04101e;display:none}
+  .mapplaceholder{border:1px dashed rgba(45,212,191,.45);border-radius:13px;padding:20px;text-align:center;
+    background:rgba(7,22,38,.55);color:var(--muted);line-height:1.65;font-size:14.5px}
+  .mapplaceholder b{color:var(--text)}
+  .meta-table th{color:var(--muted);font-weight:600;width:42%}
+  .meta-table td{word-break:break-word}
   .missing{color:var(--muted);font-style:italic}
   .note{border-left:4px solid var(--amber);background:rgba(251,191,36,.08);
     border-radius:0 12px 12px 0;padding:15px 17px;line-height:1.7;font-size:15px}
@@ -95,7 +149,7 @@
     </div>
     <div>
       <h1>Photo Location <span>Leak Checker</span></h1>
-      <p class="sub">Photo share karne se pehle check karo — kya is ke andar aap ki location chhupi hai?</p>
+      <p class="sub">Ek ya bohat si photos share karne se pehle check karo — kya in ke andar aap ki location chhupi hai?</p>
     </div>
     <div class="badges">
       <span class="badge">Usman Akbar &middot; 24MDBCS675</span>
@@ -104,24 +158,76 @@
   </header>
 
   <section class="card">
-    <h2><span class="num">1</span>Photo select karo</h2>
-    <div id="drop" role="button" tabindex="0" aria-label="Photo upload karo">
-      <div class="big">Photo yahan drop karo, ya click kar ke select karo</div>
-      <div class="small">JPEG camera photo best hai (GPS EXIF isi mein hota hai). PNG bhi check ho sakti hai.<br>
+    <h2><span class="num">1</span>Photos select karo (ek ya bohat si)</h2>
+    <div id="drop" role="button" tabindex="0" aria-label="Photos upload karo">
+      <div class="big">Photos yahan drop karo, ya click kar ke select karo</div>
+      <div class="small">Batch check: ek saath bohat si JPEG/PNG photos select kar sakte ho (Ctrl/Cmd daba kar).
+      JPEG camera photo best hai (GPS EXIF isi mein hota hai).<br>
       Test ke liye zip mein di gayi <b>sample-photo-with-gps.jpg</b> use karo.</div>
     </div>
-    <input type="file" id="fileInput" accept="image/jpeg,image/png,.jpg,.jpeg,.png">
-    <p class="privacy"><b>Privacy:</b> Photo kahin upload <b>nahi</b> hoti. Ye page online hosted hai, lekin saara check aap ke apne browser ke andar
-    hota hai — photo server par upload nahi hoti aur page koi internet request nahi bhejta.
-    Sirf map wale links par click karne se map ki website khulti hai.</p>
+    <input type="file" id="fileInput" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple>
+    <p class="privacy"><b>Privacy:</b> Photos kahin upload <b>nahi</b> hotin. Ye page online hosted hai, lekin saara check aap ke apne browser ke andar
+    hota hai — photo server par upload nahi hoti aur page khud koi internet request nahi bhejta.
+    Sirf jab aap khud <b>map preview load</b> karo ya map link par click karo, tab coordinates map ki website (OpenStreetMap/Google) ko jate hain,
+    kyun ke map banana usi ka kaam hai. Isi liye map preview auto-load nahi hota.</p>
   </section>
 
-  <section class="card" id="result">
-    <h2><span class="num">2</span>Result</h2>
+  <section class="card" id="batchCard">
+    <h2><span class="num">2</span>Batch analysis — sab photos ka result</h2>
+    <div class="summary">
+      <div class="stat"><div class="v" id="sTotal">0</div><div class="k">Total photos</div></div>
+      <div class="stat"><div class="v red" id="sGps">0</div><div class="k">GPS location leak</div></div>
+      <div class="stat"><div class="v amber" id="sExif">0</div><div class="k">EXIF data mojood</div></div>
+      <div class="stat"><div class="v red" id="sHigh">0</div><div class="k">High / Critical risk</div></div>
+      <div class="stat"><div class="v green" id="sSafe">0</div><div class="k">Safe (score 0)</div></div>
+      <div class="stat"><div class="v" id="sAvg">0</div><div class="k">Average risk score</div></div>
+    </div>
+    <div class="toolbar">
+      <label for="filterSel">Filter:</label>
+      <select id="filterSel">
+        <option value="all">Sab photos</option>
+        <option value="gps">Sirf GPS leak wali</option>
+        <option value="high">Sirf High/Critical risk</option>
+        <option value="exif">Sirf EXIF wali</option>
+        <option value="safe">Sirf Safe</option>
+      </select>
+      <label for="sortSel">Sort:</label>
+      <select id="sortSel">
+        <option value="risk">Risk: zyada pehle</option>
+        <option value="name">Naam A–Z</option>
+        <option value="added">Jis order mein add ki</option>
+      </select>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="clearBtn">Batch clear karo</button>
+    </div>
+    <div class="tablewrap">
+      <table class="batch-table">
+        <thead><tr>
+          <th>Photo</th><th>File</th><th>GPS Location</th><th>Camera / Date</th>
+          <th>Risk Score</th><th>Risk ki wajah (reasons)</th><th>Action</th>
+        </tr></thead>
+        <tbody id="batchBody"></tbody>
+      </table>
+    </div>
+    <p class="status" id="batchStatus" style="margin-top:12px"></p>
+    <div class="toolbar" style="margin-top:16px;margin-bottom:0">
+      <button class="btn" id="cleanAllBtn">Sab Cleaned Photos Download Karo</button>
+      <button class="btn ghost" id="reportHtmlBtn">Full Report (HTML)</button>
+      <button class="btn ghost" id="reportJsonBtn">Full Report (JSON)</button>
+    </div>
+    <p class="status" style="margin-top:10px">Cleaned photos ek ek kar ke alag files mein download hoti hain
+    (browser "multiple downloads allow karo" pooch sakta hai). Report mein coordinates bhi hote hain —
+    report kisi ko bhejna ho to soch kar bhejo, wo khud location leak kar sakti hai.</p>
+  </section>
+
+  <section class="card" id="detailCard">
+    <h2><span class="num">3</span>Selected photo ki detail</h2>
     <div class="result-grid">
       <div>
         <img id="preview" alt="Selected photo preview">
         <div class="filemeta" id="fileMeta"></div>
+        <button class="btn" id="cleanBtn" style="margin-top:14px" disabled>Is Photo ki Cleaned Copy Download Karo</button>
+        <p class="status" id="cleanStatus" style="margin-top:10px"></p>
       </div>
       <div>
         <div class="verdict" id="verdict">
@@ -133,29 +239,38 @@
               <a class="btn" id="osmLink" href="#" target="_blank" rel="noopener noreferrer">OpenStreetMap par dekho</a>
               <a class="btn ghost" id="gmapLink" href="#" target="_blank" rel="noopener noreferrer">Google Maps par dekho</a>
             </div>
+            <div class="mapbox">
+              <div class="mapplaceholder" id="mapPlaceholder">
+                <b>Embedded map preview</b><br>
+                Map yahin page ke andar dikhe ga (OpenStreetMap, koi API key nahi chahiye).<br>
+                Load karne par coordinates OpenStreetMap ko jayen ge — is liye ye aap ke click par hi load hota hai.<br><br>
+                <button class="btn" id="loadMapBtn">Map Preview Load Karo</button>
+              </div>
+              <iframe class="mapframe" id="mapFrame" title="OpenStreetMap preview" loading="lazy"
+                referrerpolicy="no-referrer"></iframe>
+            </div>
           </div>
         </div>
-        <table>
+        <div class="riskbox">
+          <div class="riskcircle" id="riskCircle"><span class="n" id="riskScore">0</span><span class="d">/ 100 risk</span></div>
+          <div>
+            <h3>Risk level: <span id="riskLevel"></span></h3>
+            <ul id="riskReasons"></ul>
+          </div>
+        </div>
+        <table class="meta-table">
           <tr><th>GPS Location</th><td id="dGps"></td></tr>
+          <tr><th>Altitude</th><td id="dAltitude"></td></tr>
           <tr><th>Camera Make</th><td id="dMake"></td></tr>
           <tr><th>Camera Model</th><td id="dModel"></td></tr>
           <tr><th>Date / Time (photo kab li gayi)</th><td id="dDate"></td></tr>
           <tr><th>Software</th><td id="dSoftware"></td></tr>
+          <tr><th>ISO / Aperture / Shutter / Focal</th><td id="dCameraSettings"></td></tr>
+          <tr><th>Orientation</th><td id="dOrientation"></td></tr>
           <tr><th>EXIF Data</th><td id="dExif"></td></tr>
         </table>
       </div>
     </div>
-  </section>
-
-  <section class="card" id="cleanCard" style="display:none">
-    <h2><span class="num">3</span>Cleaned photo download karo</h2>
-    <p style="color:var(--muted);line-height:1.7;margin-bottom:16px">
-      Ye button photo ko canvas par dobara banata hai. Canvas sirf pixels copy karta hai,
-      EXIF/GPS tags copy nahi hote — is liye cleaned photo mein location, camera aur date
-      ki hidden information nahi rehti. Share karne ke liye ye wali photo use karo.
-    </p>
-    <button class="btn" id="cleanBtn" disabled>Cleaned Photo Download Karo (EXIF removed)</button>
-    <span id="cleanStatus" style="color:var(--muted);margin-left:12px;font-size:14px"></span>
   </section>
 
   <section class="card">
@@ -172,28 +287,30 @@
     <h2>Ye kaise kaam karta hai?</h2>
     <div class="steps">
       <div class="step">
-        <h3>1. EXIF parhna</h3>
-        <p>JPEG file ke andar <code>APP1</code> segment mein <code>Exif</code> data hota hai.
-        Mera apna JavaScript parser (koi library nahi) us TIFF structure ko parh kar
-        camera, date aur GPS tags nikalta hai.</p>
+        <h3>1. EXIF parhna (batch)</h3>
+        <p>Har JPEG ke <code>APP1</code> segment mein <code>Exif</code> data hota hai.
+        Mera apna JavaScript parser (koi library nahi) TIFF structure parh kar camera,
+        date aur GPS tags nikalta hai — ek saath bohat si photos ke liye bhi.</p>
       </div>
       <div class="step">
-        <h3>2. GPS ko coordinates mein badalna</h3>
-        <p>GPS degrees/minutes/seconds mein store hota hai. Formula:
-        <code>decimal = deg + min/60 + sec/3600</code>. South/West ho to minus lagta hai.
-        Phir map ka link ban jata hai.</p>
+        <h3>2. Risk score</h3>
+        <p>Har cheez ke number hain: GPS <code>+60</code>, altitude <code>+5</code>, camera
+        <code>+10</code>, date/time <code>+10</code>, software <code>+5</code>.
+        Score ke saath wajah bhi likhi aati hai, taake pata chale number kyun mila.</p>
       </div>
       <div class="step">
-        <h3>3. Cleaned photo banana</h3>
-        <p>Photo ko <code>&lt;canvas&gt;</code> par draw kar ke nayi JPEG banayi jati hai.
-        Nayi file mein sirf tasveer ke pixels hain, purane EXIF tags nahi — location leak khatam.</p>
+        <h3>3. Map + cleaned photo + report</h3>
+        <p>GPS degrees/minutes/seconds se decimal banta hai
+        (<code>deg + min/60 + sec/3600</code>), phir OpenStreetMap ka embedded preview
+        (aap ke click par) aur map links bante hain. Cleaned photo <code>&lt;canvas&gt;</code>
+        se banti hai — sirf pixels, EXIF nahi. Poori batch ki HTML/JSON report bhi export hoti hai.</p>
       </div>
     </div>
   </section>
 
   <footer>
     Photo Location Leak Checker &middot; Information Security Semester Project<br>
-    Usman Akbar (24MDBCS675) &middot; UET Mardan &middot; Online hosted single-file page — photo browser mein hi process hoti hai, server par upload nahi hoti
+    Usman Akbar (24MDBCS675) &middot; UET Mardan &middot; Online hosted single-file page — photos browser mein hi process hoti hain, server par upload nahi hotin
   </footer>
 </div>
 
@@ -202,9 +319,9 @@
 /* ============================================================
    EXIF PARSER — khud likha gaya hai, koi library/CDN nahi.
    JPEG -> APP1 segment -> "Exif\0\0" -> TIFF header -> IFD tables
-   IFD0: Make, Model, Software, DateTime
-   Exif IFD: DateTimeOriginal
-   GPS IFD: Latitude/Longitude (degrees, minutes, seconds)
+   IFD0: Make, Model, Software, DateTime, Orientation
+   Exif IFD: DateTimeOriginal, ISO, aperture, shutter, focal length
+   GPS IFD: Latitude/Longitude (degrees, minutes, seconds), altitude
    ============================================================ */
 
 // TIFF data types ke sizes (bytes mein)
@@ -216,7 +333,8 @@ function parseExif(arrayBuffer) {
   var result = {
     format: "unknown", hasExif: false, hasGps: false,
     latitude: null, longitude: null, altitude: null,
-    make: null, model: null, software: null, dateTime: null, dateTimeOriginal: null
+    make: null, model: null, software: null, dateTime: null, dateTimeOriginal: null,
+    orientation: null, iso: null, fNumber: null, exposureTime: null, focalLength: null
   };
   if (bytes.length < 8) return result;
 
@@ -326,10 +444,15 @@ function parseExif(arrayBuffer) {
   result.model = ifd0[0x0110] || null;
   result.software = ifd0[0x0131] || null;
   result.dateTime = ifd0[0x0132] || null;
+  if (typeof ifd0[0x0112] === "number") result.orientation = ifd0[0x0112];
 
   if (typeof ifd0[0x8769] === "number") { // Exif IFD pointer
     var exif = readIFD(ifd0[0x8769]);
     result.dateTimeOriginal = exif[0x9003] || null;
+    if (typeof exif[0x8827] === "number") result.iso = exif[0x8827];
+    if (typeof exif[0x829D] === "number") result.fNumber = exif[0x829D];
+    if (typeof exif[0x829A] === "number") result.exposureTime = exif[0x829A];
+    if (typeof exif[0x920A] === "number") result.focalLength = exif[0x920A];
   }
   if (typeof ifd0[0x8825] === "number") { // GPS IFD pointer
     var gps = readIFD(ifd0[0x8825]);
@@ -341,12 +464,196 @@ function parseExif(arrayBuffer) {
   return result;
 }
 
+/* ============================================================
+   RISK SCORE — har photo ka 0–100 score, wajah ke saath.
+   GPS sab se bara leak hai is liye us ke number sab se zyada.
+     GPS coordinates      +60  (exact jagah pata chal jati hai)
+     Altitude             +5
+     Camera make/model    +10  (device pehchana ja sakta hai)
+     Date/time            +10  (kab photo li, ye bhi leak hai)
+     Software             +5
+     Sirf EXIF, kuch aur pehchana na gaya  +15
+     PNG mein eXIf chunk  +25  (andar kya hai, ye parser decode nahi karta)
+     Unknown format       +20  (check hi nahi ho saka)
+   Levels: 0 Safe | 1–24 Low | 25–49 Medium | 50–74 High | 75–100 Critical
+   ============================================================ */
+function computeRisk(info) {
+  var score = 0, reasons = [];
+  function add(points, text) { score += points; reasons.push("+" + points + " " + text); }
+
+  if (info.format === "unknown") {
+    add(20, "File ka format pehchana nahi gaya — isay verify nahi kiya ja saka.");
+  } else if (info.format === "PNG" && info.hasExif) {
+    add(25, "PNG mein eXIf chunk mojood hai — us ke andar hidden data (GPS bhi) ho sakta hai.");
+  } else {
+    if (info.hasGps) add(60, "GPS coordinates mojood hain — photo ki exact location leak hoti hai.");
+    if (info.hasGps && info.altitude !== null && info.altitude !== undefined)
+      add(5, "Altitude (unchai) bhi mojood hai.");
+    if (info.make || info.model) add(10, "Camera make/model mojood hai — device pehchana ja sakta hai.");
+    if (info.dateTimeOriginal || info.dateTime) add(10, "Photo ki date/time mojood hai.");
+    if (info.software) add(5, "Software ki information mojood hai.");
+    if (info.hasExif && score === 0)
+      add(15, "EXIF data mojood hai lekin us ke tags pehchane nahi gaye.");
+  }
+  if (score > 100) score = 100;
+  if (score === 0) reasons.push("Koi EXIF/GPS data nahi mila — location leak nahi hai.");
+
+  var level = score === 0 ? "Safe" : score < 25 ? "Low" : score < 50 ? "Medium"
+            : score < 75 ? "High" : "Critical";
+  return { score: score, level: level, reasons: reasons };
+}
+
+/* ================= BATCH LOGIC ================= */
+// items: [{name, size, info, width, height}] -> har item ke saath risk + summary
+function analyzeBatch(items) {
+  var results = items.map(function (item) {
+    return {
+      name: item.name, size: item.size || 0,
+      width: item.width || null, height: item.height || null,
+      info: item.info, risk: computeRisk(item.info)
+    };
+  });
+  var summary = { total: results.length, gps: 0, exif: 0, high: 0, safe: 0,
+                  averageRisk: 0, maxRisk: 0, totalSize: 0 };
+  results.forEach(function (r) {
+    if (r.info.hasGps) summary.gps++;
+    if (r.info.hasExif) summary.exif++;
+    if (r.risk.score >= 50) summary.high++;
+    if (r.risk.score === 0) summary.safe++;
+    if (r.risk.score > summary.maxRisk) summary.maxRisk = r.risk.score;
+    summary.averageRisk += r.risk.score;
+    summary.totalSize += r.size;
+  });
+  summary.averageRisk = results.length ? Math.round(summary.averageRisk / results.length) : 0;
+  return { results: results, summary: summary };
+}
+
+function filterResults(results, mode) {
+  if (mode === "gps") return results.filter(function (r) { return r.info.hasGps; });
+  if (mode === "high") return results.filter(function (r) { return r.risk.score >= 50; });
+  if (mode === "exif") return results.filter(function (r) { return r.info.hasExif; });
+  if (mode === "safe") return results.filter(function (r) { return r.risk.score === 0; });
+  return results.slice();
+}
+
+function sortResults(results, mode) {
+  var copy = results.slice();
+  if (mode === "risk") copy.sort(function (a, b) { return b.risk.score - a.risk.score; });
+  else if (mode === "name") copy.sort(function (a, b) { return a.name.localeCompare(b.name); });
+  return copy; // "added" = jis order mein add ki gayin
+}
+
+/* ================= MAP LINKS (koi API key nahi) ================= */
+function osmLink(lat, lon) {
+  return "https://www.openstreetmap.org/?mlat=" + lat.toFixed(6) + "&mlon=" + lon.toFixed(6) +
+         "#map=16/" + lat.toFixed(6) + "/" + lon.toFixed(6);
+}
+function googleMapsLink(lat, lon) {
+  return "https://www.google.com/maps?q=" + lat.toFixed(6) + "," + lon.toFixed(6);
+}
+// Embedded preview: OpenStreetMap ka apna embed page, bbox + marker ke saath
+function osmEmbedUrl(lat, lon) {
+  var dLat = 0.008, dLon = 0.012;
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  var bbox = [clamp(lon - dLon, -180, 180), clamp(lat - dLat, -85, 85),
+              clamp(lon + dLon, -180, 180), clamp(lat + dLat, -85, 85)]
+             .map(function (v) { return v.toFixed(6); }).join(",");
+  return "https://www.openstreetmap.org/export/embed.html?bbox=" + encodeURIComponent(bbox) +
+         "&layer=mapnik&marker=" + encodeURIComponent(lat.toFixed(6) + "," + lon.toFixed(6));
+}
+
+/* ================= REPORT EXPORT (HTML / JSON) ================= */
+function escapeHtml(s) {
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function buildReportData(results, generatedAt) {
+  var batch = analyzeBatch(results.map(function (r) {
+    return { name: r.name, size: r.size, width: r.width, height: r.height, info: r.info };
+  }));
+  return {
+    tool: "Photo Location Leak Checker",
+    student: "Usman Akbar (24MDBCS675), Information Security, UET Mardan",
+    generatedAt: generatedAt || new Date().toISOString(),
+    warning: "Is report mein GPS coordinates ho sakte hain. Kisi ko bhejne se pehle socho.",
+    summary: batch.summary,
+    photos: batch.results.map(function (r) {
+      var i = r.info;
+      return {
+        fileName: r.name, sizeBytes: r.size, format: i.format,
+        dimensions: (r.width && r.height) ? { width: r.width, height: r.height } : null,
+        hasExif: i.hasExif, hasGps: i.hasGps,
+        gps: i.hasGps ? { latitude: +i.latitude.toFixed(6), longitude: +i.longitude.toFixed(6),
+                          altitudeMeters: i.altitude } : null,
+        cameraMake: i.make, cameraModel: i.model, software: i.software,
+        dateTime: i.dateTimeOriginal || i.dateTime,
+        iso: i.iso, fNumber: i.fNumber, exposureTimeSeconds: i.exposureTime,
+        focalLengthMm: i.focalLength, orientation: i.orientation,
+        risk: r.risk,
+        mapLinks: i.hasGps ? { openStreetMap: osmLink(i.latitude, i.longitude),
+                               googleMaps: googleMapsLink(i.latitude, i.longitude) } : null
+      };
+    })
+  };
+}
+
+function buildHtmlReport(data) {
+  function cell(v) { return v === null || v === undefined || v === "" ? "—" : escapeHtml(v); }
+  var rows = data.photos.map(function (p) {
+    var gps = p.gps ? p.gps.latitude.toFixed(6) + ", " + p.gps.longitude.toFixed(6) : "Nahi mila";
+    var reasons = p.risk.reasons.map(function (r) { return "<li>" + escapeHtml(r) + "</li>"; }).join("");
+    var map = p.mapLinks ? ' <a href="' + escapeHtml(p.mapLinks.openStreetMap) + '">Map</a>' : "";
+    return "<tr><td><b>" + escapeHtml(p.fileName) + "</b><br>" + cell(p.format) + ", " +
+      (p.sizeBytes / 1024).toFixed(1) + " KB" +
+      (p.dimensions ? "<br>" + p.dimensions.width + " x " + p.dimensions.height + " px" : "") + "</td>" +
+      "<td>" + escapeHtml(gps) + map + "</td>" +
+      "<td>" + cell([p.cameraMake, p.cameraModel].filter(Boolean).join(" ")) + "<br>" + cell(p.dateTime) +
+      "<br>" + cell(p.software) + "</td>" +
+      "<td><b>" + p.risk.score + " / 100 (" + escapeHtml(p.risk.level) + ")</b><ul>" + reasons + "</ul></td></tr>";
+  }).join("\n");
+  return "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\">" +
+    "<title>Photo Metadata Report — Photo Location Leak Checker</title>" +
+    "<style>body{font-family:Segoe UI,Arial,sans-serif;margin:32px;color:#12202e;line-height:1.55}" +
+    "table{border-collapse:collapse;width:100%}th,td{border:1px solid #b9c9d6;padding:10px;text-align:left;vertical-align:top}" +
+    "th{background:#0b2239;color:#fff}ul{margin:6px 0 0 18px;padding:0}.warn{color:#b91c1c;font-weight:700}</style></head><body>" +
+    "<h1>Photo Metadata Report</h1>" +
+    "<p><b>Tool:</b> " + escapeHtml(data.tool) + "<br><b>Student:</b> " + escapeHtml(data.student) +
+    "<br><b>Generated:</b> " + escapeHtml(data.generatedAt) + "</p>" +
+    "<p class=\"warn\">" + escapeHtml(data.warning) + "</p>" +
+    "<p><b>Summary:</b> " + data.summary.total + " photos, " + data.summary.gps + " GPS leak, " +
+    data.summary.exif + " EXIF wali, " + data.summary.high + " High/Critical risk, " +
+    data.summary.safe + " safe, average risk " + data.summary.averageRisk + "/100.</p>" +
+    "<table><tr><th>File</th><th>GPS Location</th><th>Camera / Date / Software</th>" +
+    "<th>Risk Score + Reasons</th></tr>\n" + rows + "\n</table>" +
+    "<p>Risk score: GPS +60, altitude +5, camera +10, date/time +10, software +5. " +
+    "0 Safe, 1–24 Low, 25–49 Medium, 50–74 High, 75–100 Critical.</p>" +
+    "</body></html>";
+}
+
+/* ================= CLEANED FILE NAMES ================= */
+function cleanedFileName(name) {
+  return String(name).replace(/\.[^.]+$/, "") + "-cleaned.jpg";
+}
+// Batch mein do photos ka naam ek jaisa ho to "-cleaned-2.jpg" bana do
+function uniqueCleanedName(name, usedNames) {
+  var base = cleanedFileName(name), candidate = base, n = 2;
+  while (usedNames.indexOf(candidate) !== -1) {
+    candidate = base.replace(/-cleaned\.jpg$/, "-cleaned-" + n + ".jpg");
+    n++;
+  }
+  usedNames.push(candidate);
+  return candidate;
+}
+
 /* ================= UI code (sirf browser mein) ================= */
 if (typeof document !== "undefined") {
   var drop = document.getElementById("drop");
   var fileInput = document.getElementById("fileInput");
-  var currentImage = null;   // HTMLImageElement, cleaned photo ke liye
-  var currentName = "photo";
+  var entries = [];        // {id,file,name,size,info,risk,url,img,width,height}
+  var nextId = 1;
+  var selectedId = null;
 
   drop.addEventListener("click", function () { fileInput.click(); });
   drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
@@ -354,68 +661,179 @@ if (typeof document !== "undefined") {
   drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
   drop.addEventListener("drop", function (e) {
     e.preventDefault(); drop.classList.remove("over");
-    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
   });
   fileInput.addEventListener("change", function () {
-    if (fileInput.files.length) handleFile(fileInput.files[0]);
+    if (fileInput.files.length) handleFiles(fileInput.files);
+    fileInput.value = ""; // wahi photos dobara select ho saken
   });
+  document.getElementById("filterSel").addEventListener("change", renderBatch);
+  document.getElementById("sortSel").addEventListener("change", renderBatch);
+  document.getElementById("clearBtn").addEventListener("click", function () {
+    entries.forEach(function (e) { URL.revokeObjectURL(e.url); });
+    entries = []; selectedId = null;
+    document.getElementById("batchCard").style.display = "none";
+    document.getElementById("detailCard").style.display = "none";
+  });
+
+  function readAsArrayBuffer(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(r.result); };
+      r.onerror = reject;
+      r.readAsArrayBuffer(file);
+    });
+  }
+  function loadImage(url) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); }; // preview na bane to bhi EXIF result dikhao
+      img.src = url;
+    });
+  }
+
+  // Batch: sab photos ek saath parho, phir table + summary dikhao
+  function handleFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList);
+    var status = document.getElementById("batchStatus");
+    document.getElementById("batchCard").style.display = "block";
+    status.textContent = files.length + " photo(s) check ho rahi hain…";
+    Promise.all(files.map(function (file) {
+      var url = URL.createObjectURL(file);
+      return Promise.all([readAsArrayBuffer(file), loadImage(url)]).then(function (parts) {
+        var info = parseExif(parts[0]);
+        var img = parts[1];
+        return { id: nextId++, file: file, name: file.name, size: file.size, info: info,
+                 risk: computeRisk(info), url: url, img: img,
+                 width: img ? img.naturalWidth : null, height: img ? img.naturalHeight : null };
+      });
+    })).then(function (newEntries) {
+      entries = entries.concat(newEntries);
+      // Sab se zyada risk wali nayi photo pehle dikhao
+      var riskiest = newEntries.slice().sort(function (a, b) { return b.risk.score - a.risk.score; })[0];
+      selectedId = riskiest.id;
+      status.textContent = "";
+      renderBatch();
+      showDetail(riskiest);
+      document.getElementById("batchCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function summaryOf(list) {
+    return analyzeBatch(list.map(function (e) {
+      return { name: e.name, size: e.size, width: e.width, height: e.height, info: e.info };
+    })).summary;
+  }
+
+  function renderBatch() {
+    var s = summaryOf(entries);
+    document.getElementById("sTotal").textContent = s.total;
+    document.getElementById("sGps").textContent = s.gps;
+    document.getElementById("sExif").textContent = s.exif;
+    document.getElementById("sHigh").textContent = s.high;
+    document.getElementById("sSafe").textContent = s.safe;
+    document.getElementById("sAvg").textContent = s.averageRisk;
+
+    var mode = document.getElementById("filterSel").value;
+    var sort = document.getElementById("sortSel").value;
+    // entries par hi filter/sort lagao taake id/url/img saath rahen
+    var visible = entries.filter(function (e) {
+      if (mode === "gps") return e.info.hasGps;
+      if (mode === "high") return e.risk.score >= 50;
+      if (mode === "exif") return e.info.hasExif;
+      if (mode === "safe") return e.risk.score === 0;
+      return true;
+    });
+    if (sort === "risk") visible.sort(function (a, b) { return b.risk.score - a.risk.score; });
+    else if (sort === "name") visible.sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+    var body = document.getElementById("batchBody");
+    body.innerHTML = "";
+    if (!visible.length) {
+      body.innerHTML = '<tr><td colspan="7" class="missing">Is filter mein koi photo nahi hai.</td></tr>';
+    }
+    visible.forEach(function (e) {
+      var tr = document.createElement("tr");
+      if (e.id === selectedId) tr.className = "selected";
+      var lvl = e.risk.level.toLowerCase();
+      var gps = e.info.hasGps
+        ? '<span class="mono">' + e.info.latitude.toFixed(6) + ", " + e.info.longitude.toFixed(6) + "</span>"
+        : '<span class="missing">Nahi mila</span>';
+      var cam = [e.info.make, e.info.model].filter(Boolean).join(" ");
+      var reasons = e.risk.reasons.map(function (r) { return "<li>" + escapeHtml(r) + "</li>"; }).join("");
+      tr.innerHTML =
+        '<td><img class="thumb" alt="" src="' + e.url + '"></td>' +
+        '<td><div class="fname">' + escapeHtml(e.name) + '</div><div class="fsub">' +
+          escapeHtml(e.info.format) + " · " + (e.size / 1024).toFixed(1) + " KB" +
+          (e.width ? "<br>" + e.width + " x " + e.height + " px" : "") + "</div></td>" +
+        "<td>" + gps + "</td>" +
+        "<td>" + (cam ? escapeHtml(cam) : '<span class="missing">Camera nahi mila</span>') +
+          '<div class="fsub">' + escapeHtml(e.info.dateTimeOriginal || e.info.dateTime || "") + "</div></td>" +
+        '<td><span class="score">' + e.risk.score + '</span> <span class="pill ' + lvl + '">' +
+          e.risk.level + '</span><div class="riskbar"><i class="' + lvl + '" style="width:' +
+          e.risk.score + '%"></i></div></td>' +
+        '<td><ul class="reasons">' + reasons + "</ul></td>" +
+        '<td><div class="row-actions">' +
+          '<button class="btn small ghost" data-act="view">Detail</button>' +
+          '<button class="btn small" data-act="clean">Cleaned</button>' +
+        "</div></td>";
+      tr.addEventListener("click", function () { selectedId = e.id; renderBatch(); showDetail(e); });
+      tr.querySelector('[data-act="view"]').addEventListener("click", function (ev) {
+        ev.stopPropagation(); selectedId = e.id; renderBatch(); showDetail(e);
+        document.getElementById("detailCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      tr.querySelector('[data-act="clean"]').addEventListener("click", function (ev) {
+        ev.stopPropagation(); downloadCleaned(e, cleanedFileName(e.name));
+      });
+      body.appendChild(tr);
+    });
+    var status = document.getElementById("batchStatus");
+    if (entries.length) status.textContent = visible.length + " / " + entries.length +
+      " photos dikh rahi hain. Kisi row par click karne se us ki detail neeche khul jati hai.";
+  }
 
   function setCell(id, value) {
     var el = document.getElementById(id);
     if (value) { el.textContent = value; el.className = ""; }
     else { el.textContent = "Nahi mila"; el.className = "missing"; }
   }
-
-  function handleFile(file) {
-    currentName = file.name.replace(/\.[^.]+$/, "");
-    var reader = new FileReader();
-    reader.onload = function () {
-      var info = parseExif(reader.result);
-      showResult(file, info);
-    };
-    reader.readAsArrayBuffer(file);
-
-    // Preview + cleaned photo ke liye image load karo
-    var url = URL.createObjectURL(file);
-    var img = new Image();
-    img.onload = function () {
-      currentImage = img;
-      document.getElementById("preview").src = url;
-      document.getElementById("fileMeta").innerHTML =
-        "<b>" + file.name.replace(/</g, "&lt;") + "</b><br>" +
-        "Size: " + (file.size / 1024).toFixed(1) + " KB<br>" +
-        "Dimensions: " + img.naturalWidth + " x " + img.naturalHeight + " px";
-      document.getElementById("cleanBtn").disabled = false;
-    };
-    img.onerror = function () {
-      document.getElementById("cleanStatus").textContent = "Ye file image ke tor par open nahi ho saki.";
-    };
-    img.src = url;
+  function selectedEntry() {
+    return entries.filter(function (e) { return e.id === selectedId; })[0] || null;
   }
 
-  function showResult(file, info) {
-    document.getElementById("result").style.display = "block";
-    document.getElementById("cleanCard").style.display = "block";
-    document.getElementById("cleanStatus").textContent = "";
+  function showDetail(entry) {
+    var info = entry.info;
+    document.getElementById("detailCard").style.display = "block";
+    document.getElementById("preview").src = entry.url;
+    document.getElementById("fileMeta").innerHTML =
+      "<b>" + escapeHtml(entry.name) + "</b><br>Size: " + (entry.size / 1024).toFixed(1) + " KB" +
+      (entry.width ? "<br>Dimensions: " + entry.width + " x " + entry.height + " px" : "") +
+      "<br>Format: " + escapeHtml(info.format);
+    document.getElementById("cleanBtn").disabled = !entry.img;
+    document.getElementById("cleanStatus").textContent = entry.img ? "" :
+      "Ye file image ke tor par open nahi ho saki, cleaned copy nahi ban sakti.";
 
     var verdict = document.getElementById("verdict");
     var title = document.getElementById("verdictTitle");
     var text = document.getElementById("verdictText");
     var gpsBox = document.getElementById("gpsBox");
     gpsBox.style.display = "none";
+    // Map preview har nayi photo par dobara band — auto-load kabhi nahi
+    var frame = document.getElementById("mapFrame");
+    frame.style.display = "none"; frame.removeAttribute("src");
+    document.getElementById("mapPlaceholder").style.display = "block";
 
     if (info.hasGps) {
       verdict.className = "verdict leak";
       title.textContent = "LOCATION LEAK HAI";
       text.textContent = "Is photo ke andar GPS location chhupi hai. Jo bhi ye original photo " +
         "hasil kare ga, wo bilkul sahi jagah dekh sakta hai jahan ye photo li gayi thi. " +
-        "Share karne se pehle neeche se cleaned photo download kar ke wo bhejo.";
-      var lat = info.latitude.toFixed(6), lon = info.longitude.toFixed(6);
-      document.getElementById("coords").textContent = lat + ", " + lon;
-      document.getElementById("osmLink").href =
-        "https://www.openstreetmap.org/?mlat=" + lat + "&mlon=" + lon + "#map=16/" + lat + "/" + lon;
-      document.getElementById("gmapLink").href =
-        "https://www.google.com/maps?q=" + lat + "," + lon;
+        "Share karne se pehle cleaned photo download kar ke wo bhejo.";
+      document.getElementById("coords").textContent =
+        info.latitude.toFixed(6) + ", " + info.longitude.toFixed(6);
+      document.getElementById("osmLink").href = osmLink(info.latitude, info.longitude);
+      document.getElementById("gmapLink").href = googleMapsLink(info.latitude, info.longitude);
       gpsBox.style.display = "block";
     } else if (info.format === "PNG") {
       verdict.className = info.hasExif ? "verdict warn" : "verdict safe";
@@ -441,44 +859,131 @@ if (typeof document !== "undefined") {
         "compressed photo lagti hai (jaise WhatsApp ya Facebook se aayi hui). Share karna safe hai.";
     }
 
+    // Risk score + reasons
+    var circle = document.getElementById("riskCircle");
+    circle.className = "riskcircle " + entry.risk.level.toLowerCase();
+    document.getElementById("riskScore").textContent = entry.risk.score;
+    document.getElementById("riskLevel").textContent = entry.risk.level;
+    document.getElementById("riskReasons").innerHTML = entry.risk.reasons.map(function (r) {
+      return "<li>" + escapeHtml(r) + "</li>";
+    }).join("");
+
     setCell("dGps", info.hasGps
-      ? info.latitude.toFixed(6) + ", " + info.longitude.toFixed(6) +
-        (info.altitude !== null ? "  (altitude " + info.altitude.toFixed(1) + " m)" : "")
-      : null);
+      ? info.latitude.toFixed(6) + ", " + info.longitude.toFixed(6) : null);
+    setCell("dAltitude", info.altitude !== null ? info.altitude.toFixed(1) + " m" : null);
     setCell("dMake", info.make);
     setCell("dModel", info.model);
     setCell("dDate", info.dateTimeOriginal || info.dateTime);
     setCell("dSoftware", info.software);
+    var settings = [];
+    if (info.iso) settings.push("ISO " + info.iso);
+    if (info.fNumber) settings.push("f/" + info.fNumber);
+    if (info.exposureTime) settings.push(info.exposureTime < 1
+      ? "1/" + Math.round(1 / info.exposureTime) + " s" : info.exposureTime + " s");
+    if (info.focalLength) settings.push(info.focalLength + " mm");
+    setCell("dCameraSettings", settings.length ? settings.join(" · ") : null);
+    setCell("dOrientation", info.orientation ? String(info.orientation) : null);
     setCell("dExif", info.hasExif ? "Mojood hai" : "Nahi mila");
-    document.getElementById("result").scrollIntoView({behavior: "smooth", block: "start"});
   }
 
-  // Cleaned photo: canvas par draw -> nayi JPEG. Canvas EXIF copy nahi karta.
+  // Embedded map: sirf user ke click par load hota hai (coordinates OSM ko jate hain)
+  document.getElementById("loadMapBtn").addEventListener("click", function () {
+    var e = selectedEntry();
+    if (!e || !e.info.hasGps) return;
+    var frame = document.getElementById("mapFrame");
+    frame.src = osmEmbedUrl(e.info.latitude, e.info.longitude);
+    frame.style.display = "block";
+    document.getElementById("mapPlaceholder").style.display = "none";
+  });
+
+  /* Cleaned photo: canvas par draw -> nayi JPEG.
+     Canvas sirf pixels copy karta hai, EXIF/GPS tags copy nahi hote. */
+  function makeCleanedBlob(entry) {
+    return new Promise(function (resolve, reject) {
+      if (!entry.img) { reject(new Error("image load nahi hui")); return; }
+      var canvas = document.createElement("canvas");
+      canvas.width = entry.img.naturalWidth;
+      canvas.height = entry.img.naturalHeight;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; // PNG transparency ke liye white background
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(entry.img, 0, 0);
+      canvas.toBlob(function (blob) {
+        if (blob) resolve(blob); else reject(new Error("cleaned photo nahi bani"));
+      }, "image/jpeg", 0.92);
+    });
+  }
+  function saveBlob(blob, filename) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function downloadCleaned(entry, filename) {
+    return makeCleanedBlob(entry).then(function (blob) { saveBlob(blob, filename); });
+  }
+
   document.getElementById("cleanBtn").addEventListener("click", function () {
-    if (!currentImage) return;
-    var canvas = document.createElement("canvas");
-    canvas.width = currentImage.naturalWidth;
-    canvas.height = currentImage.naturalHeight;
-    var ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff"; // PNG transparency ke liye white background
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(currentImage, 0, 0);
-    canvas.toBlob(function (blob) {
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = currentName + "-cleaned.jpg";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+    var e = selectedEntry();
+    if (!e) return;
+    downloadCleaned(e, cleanedFileName(e.name)).then(function () {
       document.getElementById("cleanStatus").textContent =
         "Cleaned photo download ho gayi — is mein EXIF/GPS nahi hai. Check karne ke liye usay dobara yahan upload karo.";
-    }, "image/jpeg", 0.92);
+    });
+  });
+
+  // Batch cleaned download: ek ek kar ke alag files (zip library nahi use ki)
+  document.getElementById("cleanAllBtn").addEventListener("click", function () {
+    var btn = this, status = document.getElementById("batchStatus");
+    var list = entries.filter(function (e) { return e.img; });
+    if (!list.length) { status.textContent = "Cleaned banane ke liye koi photo nahi hai."; return; }
+    btn.disabled = true;
+    var used = [], done = 0;
+    function next(i) {
+      if (i >= list.length) {
+        btn.disabled = false;
+        status.textContent = done + " cleaned photo(s) download ho gayin — in mein EXIF/GPS nahi hai.";
+        return;
+      }
+      status.textContent = "Cleaned photos download ho rahi hain: " + (i + 1) + " / " + list.length + " …";
+      downloadCleaned(list[i], uniqueCleanedName(list[i].name, used)).then(function () {
+        done++;
+        setTimeout(function () { next(i + 1); }, 450); // browser ko har download ka waqt do
+      }).catch(function () { setTimeout(function () { next(i + 1); }, 450); });
+    }
+    next(0);
+  });
+
+  // Report export
+  function reportResults() {
+    return entries.map(function (e) {
+      return { name: e.name, size: e.size, width: e.width, height: e.height, info: e.info };
+    });
+  }
+  document.getElementById("reportJsonBtn").addEventListener("click", function () {
+    if (!entries.length) return;
+    var data = buildReportData(reportResults());
+    saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+             "photo-metadata-report.json");
+  });
+  document.getElementById("reportHtmlBtn").addEventListener("click", function () {
+    if (!entries.length) return;
+    var data = buildReportData(reportResults());
+    saveBlob(new Blob([buildHtmlReport(data)], { type: "text/html" }),
+             "photo-metadata-report.html");
   });
 }
 
 // Node test ke liye export (browser mein is ka koi asar nahi)
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { parseExif: parseExif };
+  module.exports = { parseExif: parseExif, computeRisk: computeRisk, analyzeBatch: analyzeBatch,
+    filterResults: filterResults, sortResults: sortResults, osmLink: osmLink,
+    googleMapsLink: googleMapsLink, osmEmbedUrl: osmEmbedUrl, escapeHtml: escapeHtml,
+    buildReportData: buildReportData, buildHtmlReport: buildHtmlReport,
+    cleanedFileName: cleanedFileName, uniqueCleanedName: uniqueCleanedName };
 }
 </script>
 </body>
