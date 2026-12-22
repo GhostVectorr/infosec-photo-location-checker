@@ -1,0 +1,1 @@
+# infosec-photo-location-checker
