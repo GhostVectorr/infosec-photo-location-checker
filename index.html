@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photo Location Leak Checker — Usman Akbar 24MDBCS675</title>
+<style>
+  :root{
+    --navy:#071626; --navy2:#0b2239; --panel:#0e2a45; --panel2:#102f4d;
+    --teal:#14b8a6; --teal2:#2dd4bf; --text:#e8f1f8; --muted:#9db4c8;
+    --red:#f87171; --red-bg:rgba(248,113,113,.12);
+    --green:#34d399; --green-bg:rgba(52,211,153,.12);
+    --amber:#fbbf24; --amber-bg:rgba(251,191,36,.12);
+    --border:rgba(45,212,191,.22); --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:radial-gradient(1000px 500px at 85% -10%,rgba(20,184,166,.18),transparent 60%),
+               linear-gradient(180deg,var(--navy) 0%,#05101d 100%);
+    color:var(--text);min-height:100vh;padding:28px 18px 48px;
+  }
+  .wrap{max-width:980px;margin:0 auto}
+  header{display:flex;gap:18px;align-items:center;margin-bottom:22px;flex-wrap:wrap}
+  .logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#0d9488,#134e4a);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+    box-shadow:0 10px 28px rgba(20,184,166,.30)}
+  h1{font-size:30px;letter-spacing:.2px;line-height:1.15}
+  h1 span{color:var(--teal2)}
+  .sub{color:var(--muted);margin-top:6px;font-size:15px}
+  .badges{margin-left:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .badge{border:1px solid var(--border);background:rgba(14,42,69,.8);color:var(--teal2);
+    padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+  .badge.plain{color:var(--muted);font-weight:500}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);
+    border-radius:var(--radius);padding:22px;margin-bottom:18px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+  .card h2{font-size:18px;margin-bottom:12px}
+  .card h2 .num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--teal);
+    color:#04211d;align-items:center;justify-content:center;font-size:14px;margin-right:9px;vertical-align:-6px}
+  #drop{border:2px dashed rgba(45,212,191,.45);border-radius:14px;padding:34px 18px;text-align:center;
+    cursor:pointer;background:rgba(7,22,38,.55);transition:border-color .15s,background .15s}
+  #drop:hover,#drop.over{border-color:var(--teal2);background:rgba(20,184,166,.10)}
+  #drop .big{font-size:19px;font-weight:700}
+  #drop .small{color:var(--muted);margin-top:7px;font-size:14px;line-height:1.5}
+  #fileInput{display:none}
+  .privacy{margin-top:14px;color:var(--muted);font-size:14px;line-height:1.6}
+  .privacy b{color:var(--teal2)}
+  #result{display:none}
+  .result-grid{display:grid;grid-template-columns:250px 1fr;gap:20px}
+  @media(max-width:700px){.result-grid{grid-template-columns:1fr}.badges{align-items:flex-start;margin-left:0}}
+  #preview{width:100%;border-radius:12px;border:1px solid var(--border);display:block;background:#04101e}
+  .filemeta{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.7;word-break:break-all}
+  .verdict{border-radius:14px;padding:18px;border:1px solid;margin-bottom:16px}
+  .verdict.leak{background:var(--red-bg);border-color:rgba(248,113,113,.5)}
+  .verdict.safe{background:var(--green-bg);border-color:rgba(52,211,153,.5)}
+  .verdict.warn{background:var(--amber-bg);border-color:rgba(251,191,36,.5)}
+  .verdict .title{font-size:21px;font-weight:800;margin-bottom:7px}
+  .verdict.leak .title{color:var(--red)} .verdict.safe .title{color:var(--green)} .verdict.warn .title{color:var(--amber)}
+  .verdict p{color:var(--text);line-height:1.65;font-size:15px}
+  .coords{font-family:Consolas,"Courier New",monospace;font-size:19px;font-weight:700;color:#fff;
+    background:rgba(4,16,30,.65);border:1px solid var(--border);border-radius:10px;
+    padding:12px 14px;margin:14px 0 12px;word-break:break-all}
+  .maplinks{display:flex;gap:10px;flex-wrap:wrap}
+  a.btn,button.btn{display:inline-block;border:0;cursor:pointer;text-decoration:none;font-weight:700;
+    font-size:15px;padding:12px 18px;border-radius:11px;background:var(--teal);color:#03211c}
+  a.btn.ghost{background:transparent;color:var(--teal2);border:1px solid var(--teal)}
+  a.btn:hover,button.btn:hover{filter:brightness(1.1)}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid rgba(157,180,200,.16);vertical-align:top}
+  th{color:var(--muted);font-weight:600;width:42%}
+  td{word-break:break-word}
+  .missing{color:var(--muted);font-style:italic}
+  .note{border-left:4px solid var(--amber);background:rgba(251,191,36,.08);
+    border-radius:0 12px 12px 0;padding:15px 17px;line-height:1.7;font-size:15px}
+  .note b{color:var(--amber)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:700px){.steps{grid-template-columns:1fr}}
+  .step{background:rgba(7,22,38,.55);border:1px solid rgba(157,180,200,.18);border-radius:13px;padding:16px}
+  .step h3{color:var(--teal2);font-size:15px;margin-bottom:8px}
+  .step p{color:var(--muted);font-size:14px;line-height:1.65}
+  code{font-family:Consolas,"Courier New",monospace;color:var(--teal2);font-size:13px}
+  footer{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ccfbf1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/>
+        <circle cx="12" cy="10" r="2.4"/><path d="M12 12.4V16"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Photo Location <span>Leak Checker</span></h1>
+      <p class="sub">Photo share karne se pehle check karo — kya is ke andar aap ki location chhupi hai?</p>
+    </div>
+    <div class="badges">
+      <span class="badge">Usman Akbar &middot; 24MDBCS675</span>
+      <span class="badge plain">Information Security &middot; UET Mardan</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2><span class="num">1</span>Photo select karo</h2>
+    <div id="drop" role="button" tabindex="0" aria-label="Photo upload karo">
+      <div class="big">Photo yahan drop karo, ya click kar ke select karo</div>
+      <div class="small">JPEG camera photo best hai (GPS EXIF isi mein hota hai). PNG bhi check ho sakti hai.<br>
+      Test ke liye zip mein di gayi <b>sample-photo-with-gps.jpg</b> use karo.</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/jpeg,image/png,.jpg,.jpeg,.png">
+    <p class="privacy"><b>Privacy:</b> Photo kahin upload <b>nahi</b> hoti. Ye page online hosted hai, lekin saara check aap ke apne browser ke andar
+    hota hai — photo server par upload nahi hoti aur page koi internet request nahi bhejta.
+    Sirf map wale links par click karne se map ki website khulti hai.</p>
+  </section>
+
+  <section class="card" id="result">
+    <h2><span class="num">2</span>Result</h2>
+    <div class="result-grid">
+      <div>
+        <img id="preview" alt="Selected photo preview">
+        <div class="filemeta" id="fileMeta"></div>
+      </div>
+      <div>
+        <div class="verdict" id="verdict">
+          <div class="title" id="verdictTitle"></div>
+          <p id="verdictText"></p>
+          <div id="gpsBox" style="display:none">
+            <div class="coords" id="coords"></div>
+            <div class="maplinks">
+              <a class="btn" id="osmLink" href="#" target="_blank" rel="noopener noreferrer">OpenStreetMap par dekho</a>
+              <a class="btn ghost" id="gmapLink" href="#" target="_blank" rel="noopener noreferrer">Google Maps par dekho</a>
+            </div>
+          </div>
+        </div>
+        <table>
+          <tr><th>GPS Location</th><td id="dGps"></td></tr>
+          <tr><th>Camera Make</th><td id="dMake"></td></tr>
+          <tr><th>Camera Model</th><td id="dModel"></td></tr>
+          <tr><th>Date / Time (photo kab li gayi)</th><td id="dDate"></td></tr>
+          <tr><th>Software</th><td id="dSoftware"></td></tr>
+          <tr><th>EXIF Data</th><td id="dExif"></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="cleanCard" style="display:none">
+    <h2><span class="num">3</span>Cleaned photo download karo</h2>
+    <p style="color:var(--muted);line-height:1.7;margin-bottom:16px">
+      Ye button photo ko canvas par dobara banata hai. Canvas sirf pixels copy karta hai,
+      EXIF/GPS tags copy nahi hote — is liye cleaned photo mein location, camera aur date
+      ki hidden information nahi rehti. Share karne ke liye ye wali photo use karo.
+    </p>
+    <button class="btn" id="cleanBtn" disabled>Cleaned Photo Download Karo (EXIF removed)</button>
+    <span id="cleanStatus" style="color:var(--muted);margin-left:12px;font-size:14px"></span>
+  </section>
+
+  <section class="card">
+    <div class="note">
+      <b>Honest note:</b> WhatsApp aur Facebook se bheji gayi photos mein aam tor par EXIF/GPS
+      pehle hi remove ho chuka hota hai, kyun ke ye apps photo ko compress kar ke dobara banati hain.
+      Asal risk <b>camera ki original photo</b> hai — jab aap original file kisi ko bhejte hain
+      (email, USB, document ke tor par, ya kisi website par upload), to us ke andar GPS location,
+      camera model aur date/time chhupa ho sakta hai. Ye checker wahi hidden data dikhata hai.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Ye kaise kaam karta hai?</h2>
+    <div class="steps">
+      <div class="step">
+        <h3>1. EXIF parhna</h3>
+        <p>JPEG file ke andar <code>APP1</code> segment mein <code>Exif</code> data hota hai.
+        Mera apna JavaScript parser (koi library nahi) us TIFF structure ko parh kar
+        camera, date aur GPS tags nikalta hai.</p>
+      </div>
+      <div class="step">
+        <h3>2. GPS ko coordinates mein badalna</h3>
+        <p>GPS degrees/minutes/seconds mein store hota hai. Formula:
+        <code>decimal = deg + min/60 + sec/3600</code>. South/West ho to minus lagta hai.
+        Phir map ka link ban jata hai.</p>
+      </div>
+      <div class="step">
+        <h3>3. Cleaned photo banana</h3>
+        <p>Photo ko <code>&lt;canvas&gt;</code> par draw kar ke nayi JPEG banayi jati hai.
+        Nayi file mein sirf tasveer ke pixels hain, purane EXIF tags nahi — location leak khatam.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Photo Location Leak Checker &middot; Information Security Semester Project<br>
+    Usman Akbar (24MDBCS675) &middot; UET Mardan &middot; Online hosted single-file page — photo browser mein hi process hoti hai, server par upload nahi hoti
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   EXIF PARSER — khud likha gaya hai, koi library/CDN nahi.
+   JPEG -> APP1 segment -> "Exif\0\0" -> TIFF header -> IFD tables
+   IFD0: Make, Model, Software, DateTime
+   Exif IFD: DateTimeOriginal
+   GPS IFD: Latitude/Longitude (degrees, minutes, seconds)
+   ============================================================ */
+
+// TIFF data types ke sizes (bytes mein)
+var TYPE_SIZES = {1:1, 2:1, 3:2, 4:4, 5:8, 7:1, 9:4, 10:8};
+
+function parseExif(arrayBuffer) {
+  var view = new DataView(arrayBuffer);
+  var bytes = new Uint8Array(arrayBuffer);
+  var result = {
+    format: "unknown", hasExif: false, hasGps: false,
+    latitude: null, longitude: null, altitude: null,
+    make: null, model: null, software: null, dateTime: null, dateTimeOriginal: null
+  };
+  if (bytes.length < 8) return result;
+
+  // PNG signature check: 89 50 4E 47
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) {
+    result.format = "PNG";
+    // PNG chunks scan karo — "eXIf" chunk ho to warn karna hai
+    var pos = 8;
+    while (pos + 8 <= bytes.length) {
+      var len = view.getUint32(pos);
+      var type = String.fromCharCode(bytes[pos+4], bytes[pos+5], bytes[pos+6], bytes[pos+7]);
+      if (type === "eXIf") result.hasExif = true;
+      if (type === "IEND") break;
+      pos += 12 + len;
+    }
+    return result;
+  }
+
+  // JPEG signature check: FF D8
+  if (bytes[0] !== 0xFF || bytes[1] !== 0xD8) return result;
+  result.format = "JPEG";
+
+  // JPEG segments scan karo, APP1 (FF E1) + "Exif" dhundo
+  var offset = 2, tiffStart = -1;
+  while (offset + 4 <= bytes.length) {
+    if (bytes[offset] !== 0xFF) break;
+    var marker = bytes[offset + 1];
+    if (marker === 0xDA || marker === 0xD9) break; // SOS / EOI — image data shuru
+    var segLen = view.getUint16(offset + 2); // big-endian
+    if (marker === 0xE1 && offset + 10 <= bytes.length &&
+        bytes[offset+4] === 0x45 && bytes[offset+5] === 0x78 &&   // "Ex"
+        bytes[offset+6] === 0x69 && bytes[offset+7] === 0x66 &&   // "if"
+        bytes[offset+8] === 0 && bytes[offset+9] === 0) {
+      tiffStart = offset + 10; // "Exif\0\0" ke baad TIFF header
+      break;
+    }
+    offset += 2 + segLen;
+  }
+  if (tiffStart < 0) return result; // EXIF nahi mila
+  result.hasExif = true;
+
+  // TIFF header: "II" = little-endian, "MM" = big-endian
+  var littleEndian;
+  if (bytes[tiffStart] === 0x49 && bytes[tiffStart+1] === 0x49) littleEndian = true;
+  else if (bytes[tiffStart] === 0x4D && bytes[tiffStart+1] === 0x4D) littleEndian = false;
+  else { result.hasExif = false; return result; }
+  if (view.getUint16(tiffStart + 2, littleEndian) !== 42) { result.hasExif = false; return result; }
+
+  // Ek IFD (tag table) parho: har entry 12 bytes ki hoti hai
+  function readIFD(ifdOffset) {
+    var tags = {};
+    var start = tiffStart + ifdOffset;
+    if (start + 2 > bytes.length) return tags;
+    var count = view.getUint16(start, littleEndian);
+    for (var i = 0; i < count; i++) {
+      var e = start + 2 + i * 12;
+      if (e + 12 > bytes.length) break;
+      var tag = view.getUint16(e, littleEndian);
+      var type = view.getUint16(e + 2, littleEndian);
+      var num = view.getUint32(e + 4, littleEndian);
+      var size = (TYPE_SIZES[type] || 1) * num;
+      // Value 4 bytes ya kam ho to entry ke andar hi hoti hai,
+      // zyada ho to entry mein us ka offset hota hai
+      var valuePos = size <= 4 ? e + 8 : tiffStart + view.getUint32(e + 8, littleEndian);
+      tags[tag] = readValue(type, num, valuePos);
+    }
+    return tags;
+  }
+
+  function readValue(type, num, pos) {
+    var i, out = [];
+    if (pos < 0 || pos >= bytes.length) return null;
+    if (type === 2) { // ASCII string
+      var s = "";
+      for (i = 0; i < num && pos + i < bytes.length; i++) {
+        if (bytes[pos + i] === 0) break;
+        s += String.fromCharCode(bytes[pos + i]);
+      }
+      return s.trim();
+    }
+    for (i = 0; i < num; i++) {
+      if (type === 1 || type === 7) out.push(bytes[pos + i]);                       // BYTE
+      else if (type === 3) out.push(view.getUint16(pos + i*2, littleEndian));       // SHORT
+      else if (type === 4) out.push(view.getUint32(pos + i*4, littleEndian));       // LONG
+      else if (type === 9) out.push(view.getInt32(pos + i*4, littleEndian));        // SLONG
+      else if (type === 5 || type === 10) {                                         // RATIONAL
+        var n = type === 5 ? view.getUint32(pos + i*8, littleEndian)
+                           : view.getInt32(pos + i*8, littleEndian);
+        var d = type === 5 ? view.getUint32(pos + i*8 + 4, littleEndian)
+                           : view.getInt32(pos + i*8 + 4, littleEndian);
+        out.push(d === 0 ? 0 : n / d);
+      }
+    }
+    return out.length === 1 ? out[0] : out;
+  }
+
+  // Degrees/Minutes/Seconds -> decimal degrees
+  function dmsToDecimal(dms, ref) {
+    if (!Array.isArray(dms) || dms.length < 3) return null;
+    var dec = dms[0] + dms[1] / 60 + dms[2] / 3600;
+    if (ref === "S" || ref === "W") dec = -dec;
+    return dec;
+  }
+
+  var ifd0 = readIFD(view.getUint32(tiffStart + 4, littleEndian));
+  result.make = ifd0[0x010F] || null;
+  result.model = ifd0[0x0110] || null;
+  result.software = ifd0[0x0131] || null;
+  result.dateTime = ifd0[0x0132] || null;
+
+  if (typeof ifd0[0x8769] === "number") { // Exif IFD pointer
+    var exif = readIFD(ifd0[0x8769]);
+    result.dateTimeOriginal = exif[0x9003] || null;
+  }
+  if (typeof ifd0[0x8825] === "number") { // GPS IFD pointer
+    var gps = readIFD(ifd0[0x8825]);
+    result.latitude = dmsToDecimal(gps[2], gps[1]);   // GPSLatitude + Ref
+    result.longitude = dmsToDecimal(gps[4], gps[3]);  // GPSLongitude + Ref
+    if (typeof gps[6] === "number") result.altitude = gps[6];
+    result.hasGps = result.latitude !== null && result.longitude !== null;
+  }
+  return result;
+}
+
+/* ================= UI code (sirf browser mein) ================= */
+if (typeof document !== "undefined") {
+  var drop = document.getElementById("drop");
+  var fileInput = document.getElementById("fileInput");
+  var currentImage = null;   // HTMLImageElement, cleaned photo ke liye
+  var currentName = "photo";
+
+  drop.addEventListener("click", function () { fileInput.click(); });
+  drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault(); drop.classList.remove("over");
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener("change", function () {
+    if (fileInput.files.length) handleFile(fileInput.files[0]);
+  });
+
+  function setCell(id, value) {
+    var el = document.getElementById(id);
+    if (value) { el.textContent = value; el.className = ""; }
+    else { el.textContent = "Nahi mila"; el.className = "missing"; }
+  }
+
+  function handleFile(file) {
+    currentName = file.name.replace(/\.[^.]+$/, "");
+    var reader = new FileReader();
+    reader.onload = function () {
+      var info = parseExif(reader.result);
+      showResult(file, info);
+    };
+    reader.readAsArrayBuffer(file);
+
+    // Preview + cleaned photo ke liye image load karo
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      currentImage = img;
+      document.getElementById("preview").src = url;
+      document.getElementById("fileMeta").innerHTML =
+        "<b>" + file.name.replace(/</g, "&lt;") + "</b><br>" +
+        "Size: " + (file.size / 1024).toFixed(1) + " KB<br>" +
+        "Dimensions: " + img.naturalWidth + " x " + img.naturalHeight + " px";
+      document.getElementById("cleanBtn").disabled = false;
+    };
+    img.onerror = function () {
+      document.getElementById("cleanStatus").textContent = "Ye file image ke tor par open nahi ho saki.";
+    };
+    img.src = url;
+  }
+
+  function showResult(file, info) {
+    document.getElementById("result").style.display = "block";
+    document.getElementById("cleanCard").style.display = "block";
+    document.getElementById("cleanStatus").textContent = "";
+
+    var verdict = document.getElementById("verdict");
+    var title = document.getElementById("verdictTitle");
+    var text = document.getElementById("verdictText");
+    var gpsBox = document.getElementById("gpsBox");
+    gpsBox.style.display = "none";
+
+    if (info.hasGps) {
+      verdict.className = "verdict leak";
+      title.textContent = "LOCATION LEAK HAI";
+      text.textContent = "Is photo ke andar GPS location chhupi hai. Jo bhi ye original photo " +
+        "hasil kare ga, wo bilkul sahi jagah dekh sakta hai jahan ye photo li gayi thi. " +
+        "Share karne se pehle neeche se cleaned photo download kar ke wo bhejo.";
+      var lat = info.latitude.toFixed(6), lon = info.longitude.toFixed(6);
+      document.getElementById("coords").textContent = lat + ", " + lon;
+      document.getElementById("osmLink").href =
+        "https://www.openstreetmap.org/?mlat=" + lat + "&mlon=" + lon + "#map=16/" + lat + "/" + lon;
+      document.getElementById("gmapLink").href =
+        "https://www.google.com/maps?q=" + lat + "," + lon;
+      gpsBox.style.display = "block";
+    } else if (info.format === "PNG") {
+      verdict.className = info.hasExif ? "verdict warn" : "verdict safe";
+      title.textContent = info.hasExif ? "PNG HAI — EXIF CHUNK MILA" : "LOCATION NAHI MILI";
+      text.textContent = info.hasExif
+        ? "Ye PNG photo hai aur is mein eXIf chunk mojood hai, jis mein hidden data ho sakta hai. " +
+          "Safe rehne ke liye cleaned photo download kar ke share karo."
+        : "Ye PNG photo hai. PNG mein aam tor par GPS EXIF nahi hota, aur is file mein bhi " +
+          "koi EXIF/GPS data nahi mila. Location leak nahi hai.";
+    } else if (info.format !== "JPEG") {
+      verdict.className = "verdict warn";
+      title.textContent = "YE JPEG/PNG PHOTO NAHI LAGTI";
+      text.textContent = "Is file ka format pehchana nahi gaya. JPEG camera photo select kar ke dobara try karo.";
+    } else if (info.hasExif) {
+      verdict.className = "verdict warn";
+      title.textContent = "GPS LOCATION NAHI, LEKIN EXIF HAI";
+      text.textContent = "Is photo mein GPS coordinates nahi mile, lekin camera/date ki hidden " +
+        "information mojood hai (neeche dekho). Agar ye bhi chhupana hai to cleaned photo share karo.";
+    } else {
+      verdict.className = "verdict safe";
+      title.textContent = "LOCATION LEAK NAHI HAI";
+      text.textContent = "Is photo mein koi EXIF ya GPS data nahi mila. Ye pehle se cleaned/" +
+        "compressed photo lagti hai (jaise WhatsApp ya Facebook se aayi hui). Share karna safe hai.";
+    }
+
+    setCell("dGps", info.hasGps
+      ? info.latitude.toFixed(6) + ", " + info.longitude.toFixed(6) +
+        (info.altitude !== null ? "  (altitude " + info.altitude.toFixed(1) + " m)" : "")
+      : null);
+    setCell("dMake", info.make);
+    setCell("dModel", info.model);
+    setCell("dDate", info.dateTimeOriginal || info.dateTime);
+    setCell("dSoftware", info.software);
+    setCell("dExif", info.hasExif ? "Mojood hai" : "Nahi mila");
+    document.getElementById("result").scrollIntoView({behavior: "smooth", block: "start"});
+  }
+
+  // Cleaned photo: canvas par draw -> nayi JPEG. Canvas EXIF copy nahi karta.
+  document.getElementById("cleanBtn").addEventListener("click", function () {
+    if (!currentImage) return;
+    var canvas = document.createElement("canvas");
+    canvas.width = currentImage.naturalWidth;
+    canvas.height = currentImage.naturalHeight;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; // PNG transparency ke liye white background
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(currentImage, 0, 0);
+    canvas.toBlob(function (blob) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = currentName + "-cleaned.jpg";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      document.getElementById("cleanStatus").textContent =
+        "Cleaned photo download ho gayi — is mein EXIF/GPS nahi hai. Check karne ke liye usay dobara yahan upload karo.";
+    }, "image/jpeg", 0.92);
+  });
+}
+
+// Node test ke liye export (browser mein is ka koi asar nahi)
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { parseExif: parseExif };
+}
+</script>
+</body>
+</html>
